@@ -28,7 +28,7 @@ FREELANCE (this is a big one, mention it when relevant):
 - Never quote prices. Say it depends on scope and he sends a clear quote after a short brief.
 
 EXPERIENCE:
-- Midgreen: Full Stack Developer Intern. Helps businesses replace plastic packaging with better material alternatives. (Sep 2026 - Present)
+- Midgreen: Full Stack Developer Intern. Helps businesses replace plastic packaging with better material alternatives. (Sep 2026 - Nov 2026)
 - Annexra: Chief Technology Officer (CTO) since October 2026, promoted from Software Engineer Intern (Aug - Sep 2026). Built the core SaaS website and owns tech for client projects (D2C e-commerce, internal ERP).
 - Sindra: Next.js Developer Intern. Built an internal OS, a centralized workspace unifying CRM, project management and chat. (Jul 2026 - Sep 2026)
 - EnlightEd: Developer Intern. Production features for an AI-powered adaptive learning platform. (Jun 2026 - Jul 2026)

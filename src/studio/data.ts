@@ -203,7 +203,7 @@ export const experience: RoleGroup[] = [
   {
     id: "work", label: "Freelance & internships",
     roles: [
-      { title: "Full Stack Developer Intern", org: "Midgreen", when: "Sep 2026 — Now", where: "Remote", logo: "midgreen.png",
+      { title: "Full Stack Developer Intern", org: "Midgreen", when: "Sep — Nov 2026", where: "Remote", logo: "midgreen.png",
         body: "Built across the full stack for Midgreen, a platform that helps businesses find the right sustainable packaging material: the public site, the admin panel and a search-and-matching engine that turns a plain sentence into ranked, explainable results." },
       { title: "Chief Technology Officer", org: "Annexra", when: "Oct 2026 — Now", where: "Remote", logo: "annexra.png",
         body: "Promoted to CTO in October 2026. I now own technology and engineering at Annexra: architecture, delivery and quality across the company site and every client project." },
