@@ -46,21 +46,42 @@ export type Project = {
   code?: string;
   shot: string; // tall laptop-width screenshot; the hover blob reveals a lower section of it
   tint: string;
+  soon?: string; // not public yet: shown as a tag, card isn't a link
+  reveal?: string; // image the hover brush uncovers instead of a lower part of the page
+  pos?: string; // object-position for the cover image
 };
 
 export const projects: Project[] = [
   { name: "BS Prep", logo: "/projects/bsprep.webp", cat: "Learning platform", group: "Web apps", tint: "#ffd2b8",
     desc: "Learning platform for the IIT Madras BS community: auth, enrollment, payments and live sessions. I'm the founding engineer.",
     stack: ["Next.js", "Supabase", "TypeScript"], live: "https://bsprep.in", code: "https://github.com/PRODHOSH/bs-prep", shot: "/shots/bsprep.webp" },
-  { name: "BS Prep Ambassador", logo: "/projects/ambassador.webp", cat: "Ambassador portal", group: "Web apps", tint: "#f9e2e1",
-    desc: "The student ambassador portal for BS Prep, automating onboarding and tracking for campus ambassadors.",
-    stack: ["Next.js", "Supabase", "Automation"], live: "https://ambassador.bsprep.in", shot: "/shots/ambassador-t.webp" },
+  { name: "Orange Half", logo: "/projects/orangehalf.webp", cat: "Repair studio website", group: "Websites", tint: "#ffd2b8", soon: "Launching soon",
+    desc: "Site for a laptop repair and sales studio in Salem: pick what's wrong, book a bench slot, per-page share cards and a fully static build.",
+    stack: ["Next.js 16", "Motion", "Cloudflare"], shot: "/shots/orangehalf-t.webp" },
   { name: "Banya", logo: "/projects/banya.webp", cat: "E-commerce website", group: "Websites", tint: "#ece3d8",
     desc: "Storefront website for Banya India with a bold product-first design, shop, community and newsletter.",
     stack: ["Web design", "Frontend", "E-commerce"], live: "https://banyaindia.com", shot: "/shots/banya-t.webp" },
+  { name: "KEM Learning", logo: "/projects/kem.webp", cat: "LMS for a hospital", group: "Web apps", tint: "#e7e0f7",
+    desc: "Learning platform for Kauvery Hospital's emergency medicine PGs: courses, question banks, timed mock tests, written papers and verifiable certificates.",
+    stack: ["Next.js 16", "Supabase", "Cashfree", "Resend"], live: "https://kauveryemergencymedicine.com", shot: "/shots/kem-t.webp" },
+  { name: "Namma Chennai", logo: "/projects/nammachennai.webp", cat: "3D city experience", group: "Websites", tint: "#ece3d8",
+    desc: "Two kilometres of old Chennai in 3D, built from OpenStreetMap: walk into a temple, switch festivals, draw a kolam and send it as a postcard.",
+    stack: ["Three.js", "OpenStreetMap", "Cloudinary"], live: "https://chennai-diorama.pages.dev", code: "https://github.com/PRODHOSH/chennai-diorama", shot: "/shots/nammachennai-t.webp" },
+  { name: "Sunlights", logo: "/projects/sunlight.webp", cat: "Branding studio website", group: "Websites", tint: "#d8e8ef",
+    desc: "Website for a branding, printing and digital marketing studio in Salem, running since 2012: fifteen services, a portfolio of real work and project enquiries.",
+    stack: ["Next.js", "Web design", "SEO"], live: "https://sun-light-nine.vercel.app", shot: "/shots/sunlight-t.webp" },
+  { name: "WalletWise", logo: "/projects/walletwise.webp", cat: "Personal finance app", group: "Web apps", tint: "#e4f5b8",
+    desc: "Money app for hostel students: one safe-to-spend number each morning, budgets on your allowance cycle and entries read from bank SMS.",
+    stack: ["React", "Capacitor", "Prisma", "Offline-first"], code: "https://github.com/PRODHOSH/WalletWise", shot: "/shots/walletwise-t.webp" },
+  { name: "BS Prep Ambassador", logo: "/projects/ambassador.webp", cat: "Ambassador portal", group: "Web apps", tint: "#f9e2e1",
+    desc: "The student ambassador portal for BS Prep, automating onboarding and tracking for campus ambassadors.",
+    stack: ["Next.js", "Supabase", "Automation"], live: "https://ambassador.bsprep.in", shot: "/shots/ambassador-t.webp" },
   { name: "Annexra", logo: "/projects/annexra.webp", cat: "Web agency", group: "Websites", tint: "#ffc9b0",
     desc: "Full company website for Annexra. UI/UX, frontend, backend integration, responsive design and SEO, owned end to end.",
     stack: ["Next.js", "Tailwind", "SEO"], live: "https://annexra.in", code: "https://github.com/PRODHOSH/annexra", shot: "/shots/annexra-t.webp" },
+  { name: "Red Radiance", logo: "/projects/redradiance.webp", cat: "Salon website", group: "Websites", tint: "#f9e2e1",
+    desc: "Website for a ladies beauty salon in Keelkattalai, Chennai: services, offers, bridal looks and one-tap booking on WhatsApp.",
+    stack: ["Web design", "Frontend", "Cloudflare"], live: "https://redradiance.prodhosh3.workers.dev", code: "https://github.com/PRODHOSH/red-radiance-digital", shot: "/shots/redradiance-t.webp", reveal: "/shots/redradiance-reveal.webp" },
   { name: "FlashFetch", logo: "/projects/flashfetch.webp", cat: "AI SaaS", group: "AI", tint: "#f9e2e1",
     desc: "RAG document Q&A. Upload PDFs, ask in plain language, get answers grounded with source citations.",
     stack: ["Next.js", "FastAPI", "FAISS", "Groq LLaMA 3"], live: "http://flashfetch.vercel.app", code: "https://github.com/PRODHOSH/rag-document-qa-bot", shot: "/shots/flashfetch-t.webp" },
@@ -103,6 +124,77 @@ export const projects: Project[] = [
 ];
 
 export const filters = ["All", "Websites", "Web apps", "AI", "Software", "Open source"] as const;
+
+/* Products: things anyone can install and use today, not client work. Kept lean on purpose:
+   one line, one short paragraph, one way to try it, one link, and a visual that shows the idea. */
+export type Product = {
+  name: string;
+  kind: string;
+  logo: string;
+  tone: "k" | "w" | "o" | "p";
+  line: string;
+  body: string;
+  try: { cmd: string } | { label: string; href: string };
+  link: { label: string; href: string };
+  sticker: string;
+  media:
+    | { img: string; alt: string }
+    | { term: { cmd: string; out: string }[] }
+    | { before: string; after: string; credit: string }
+    | { tokens: true };
+};
+
+export const products: Product[] = [
+  {
+    name: "EveryScreen", kind: "Chrome extension", logo: "/projects/everyscreen.webp", tone: "w", sticker: "100 devices",
+    line: "See your site on every screen.",
+    body: "One click opens the page you're on inside a real-size iPhone, Galaxy, iPad, MacBook, TV or watch, with real viewports, and you stay signed in.",
+    try: { label: "Get EveryScreen", href: "https://everyscreen.pages.dev" },
+    link: { label: "GitHub", href: "https://github.com/PRODHOSH/everyscreen" },
+    media: { img: "/products/everyscreen.webp", alt: "EveryScreen showing a page on an iPhone 18 Pro and a MacBook Neo" },
+  },
+  {
+    name: "ForkGuard", kind: "CLI and GitHub Action", logo: "/projects/forkguard.webp", tone: "k", sticker: "Zero dependencies",
+    line: "Catch malware hiding in a repo before you run it.",
+    body: "Built after malware hid in my own old repos. It checks a folder, a GitHub link or every repo you own, cleans what it finds and opens the pull request.",
+    try: { cmd: "npx forkguard" },
+    link: { label: "Read the docs", href: "https://forkguard.pages.dev" },
+    media: { term: [
+      { cmd: "npx forkguard", out: "forkguard  prodhosh-portfolio looks clean (30 files checked)" },
+      { cmd: "npx forkguard --mine", out: "checks every repo you own on GitHub, every branch" },
+      { cmd: "npx forkguard pr", out: "removes what it found on a new branch and opens a pull request" },
+    ] },
+  },
+  {
+    name: "Fuji Home", kind: "Android TV home screen", logo: "/projects/fujihome.webp", tone: "o", sticker: "Drag to compare",
+    line: "Your TV, minus the ads.",
+    body: "A calm, lock-screen style home for Android TV: the clock tucked behind Mount Fuji, one dock, and nothing trying to sell you something.",
+    try: { label: "Install it", href: "https://github.com/PRODHOSH/fuji-home#install-with-claude-code" },
+    link: { label: "GitHub", href: "https://github.com/PRODHOSH/fuji-home" },
+    media: { before: "/products/fujihome-before.webp", after: "/products/fujihome.webp", credit: "Before: stock Google TV home (photo from CleanYourTV, MIT)" },
+  },
+  {
+    name: "Explore Once", kind: "Skills for Claude", logo: "/projects/exploreonce.webp", tone: "p", sticker: "5 skills",
+    line: "Claude explores a site once. Python replays it.",
+    body: "Claude works a browser task out one time and saves it as a script. Every run after that is plain Python, and Claude only comes back when a site changes.",
+    try: { cmd: "npx skills add PRODHOSH/explore-once" },
+    link: { label: "GitHub", href: "https://github.com/PRODHOSH/explore-once" },
+    media: { tokens: true },
+  },
+];
+
+/* Internal systems: shown as a schematic, never with real client data. */
+export const systems = {
+  modules: [
+    { area: "Operations", items: ["Orders", "Inventory & stock", "Production", "Quality checks", "Purchasing", "Costing"] },
+    { area: "Money", items: ["Invoices", "Quotations", "Payments", "Finance"] },
+    { area: "People", items: ["Attendance", "Leave", "Recruitment", "Offer letters", "Workload", "Access control"] },
+    { area: "Work", items: ["Projects", "Tasks", "Calendar", "Documents", "Contracts & e-sign", "Certificates"] },
+    { area: "Comms", items: ["Email", "WhatsApp", "Announcements", "Push alerts"] },
+    { area: "Under the hood", items: ["Roles & RLS", "Audit log", "Backups", "Analytics", "Automations"] },
+  ],
+  who: "Built for manufacturers, D2C brands, agencies, startups and hospitals.",
+};
 
 export type Role = { title: string; org: string; when: string; where: string; body: string; logo: string };
 export type RoleGroup = { id: string; label: string; roles: Role[] };

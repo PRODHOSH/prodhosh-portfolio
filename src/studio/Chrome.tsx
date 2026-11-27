@@ -70,6 +70,7 @@ export function Nav() {
     <header className="nav">
       <nav className="nav-l">
         <a className="pill-w" href="#work" data-cursor="GO">Work</a>
+        <a className="pill-w" href="#products" data-cursor="GO">Products</a>
         <a className="pill-w" href="#services" data-cursor="GO">Services</a>
       </nav>
       <a className="logo" href="#top" aria-label="Prodhosh V S, home">PRODHOSH</a>

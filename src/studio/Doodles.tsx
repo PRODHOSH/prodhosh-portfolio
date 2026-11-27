@@ -138,3 +138,77 @@ export function HandSign({ className }: { className?: string }) {
     </svg>
   );
 }
+
+// Footer swirls, composed rather than random: big teardrop loops placed on a loose grid so the
+// tangle covers the footer evenly, joined by long lazy curves that enter and leave through the edges.
+// A node is [x, y] or [x, y, size, side]: the stroke passes through (x, y) and, if size is set, ties a
+// loop there (a stretched trochoid, so it pinches where it crosses itself) on the given side.
+type Node = [number, number] | [number, number, number, 1 | -1];
+type Pt = { x: number; y: number };
+
+const W = 1440, H = 1100;
+
+const SWIRL_PATHS: Node[][] = [
+  [[-90, 300], [210, 190, 84, -1], [650, 250, 80, -1], [860, 610, 88, -1], [1070, 950, 82, 1], [990, 1210]],
+  [[1540, 60], [1300, 150, 80, 1], [1200, 560, 86, -1], [1560, 720]],
+  [[-90, 660], [150, 560, 80, 1], [450, 520, 86, -1], [650, 910, 84, 1], [1010, 1210]],
+  [[620, -100], [1000, 200, 78, -1], [1190, -100]],
+  [[-90, 1010], [260, 880, 82, -1], [470, 1210]],
+  [[1540, 920], [1340, 880, 80, 1], [1220, 1210]],
+];
+
+function trochoid(c: Pt, tx: number, ty: number, size: number, side: number): Pt[] {
+  // forward speed a, loop radius b; b > a makes the curve double back and cross itself
+  const b = size, a = size / 2.7;
+  const nx = -ty * side, ny = tx * side;
+  const pts: Pt[] = [];
+  const N = 70;
+  for (let k = 0; k <= N; k++) {
+    const t = -Math.PI + (k / N) * Math.PI * 2;
+    const f = a * t - b * Math.sin(t); // along the heading (doubles back near the top)
+    const sd = b * (1 + Math.cos(t)); // out to the side and back
+    pts.push({ x: c.x + tx * f + nx * sd, y: c.y + ty * f + ny * sd });
+  }
+  return pts;
+}
+
+function swirlPath(nodes: Node[]) {
+  const P = nodes.map(([x, y]) => ({ x, y }));
+  // Catmull-Rom tangents, so every join is smooth
+  const tan = P.map((_, i) => {
+    const p0 = P[Math.max(0, i - 1)], p2 = P[Math.min(P.length - 1, i + 1)];
+    return { x: (p2.x - p0.x) / 2, y: (p2.y - p0.y) / 2 };
+  });
+  let d = `M${P[0].x} ${P[0].y}`;
+  let from = P[0], ft = tan[0];
+  for (let i = 1; i < P.length; i++) {
+    const n = nodes[i], p = P[i], t = tan[i];
+    const len = Math.hypot(t.x, t.y) || 1;
+    let entry = p, exit = p, loop: Pt[] = [];
+    if (n.length === 4) {
+      const tx = t.x / len, ty = t.y / len;
+      loop = trochoid(p, tx, ty, n[2], n[3]);
+      entry = loop[0];
+      exit = loop[loop.length - 1];
+    }
+    const k = 1 / 3;
+    d += ` C${(from.x + ft.x * k).toFixed(1)} ${(from.y + ft.y * k).toFixed(1)} ${(entry.x - t.x * k).toFixed(1)} ${(entry.y - t.y * k).toFixed(1)} ${entry.x.toFixed(1)} ${entry.y.toFixed(1)}`;
+    if (loop.length) d += loop.slice(1).map((q) => ` L${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join("");
+    from = exit; ft = t;
+  }
+  return d;
+}
+
+const SWIRL_D = SWIRL_PATHS.map(swirlPath);
+
+export function FooterSwirls({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden>
+      {SWIRL_D.map((d, i) => (
+        <g className="ft-sw" key={i}>
+          <path className="draw" d={d} stroke="currentColor" strokeWidth="21" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      ))}
+    </svg>
+  );
+}

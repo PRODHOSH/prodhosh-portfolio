@@ -3,7 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { gsap, motion, reducedMotion, ScrollTrigger, SplitText, setupGsap } from "./motion";
-import { Arrow, Asterisk, FaqDoodle, Loop, Squiggle } from "./Doodles";
+import { Arrow, Asterisk, FaqDoodle, FooterSwirls, Squiggle } from "./Doodles";
+import { Systems } from "./Products";
 import { icons, PenHead } from "./Icons";
 import {
   certs, education, experience, faq, filters, me, process, projects, services, skills, stats,
@@ -362,7 +363,7 @@ const BRUSH =
 const BRUSH_W = 1500;
 
 function Card({ p }: { p: Project }) {
-  const href = p.live || p.code;
+  const href = p.soon ? undefined : p.live || p.code;
   const media = useRef<HTMLDivElement>(null);
   const link = useRef<HTMLAnchorElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
@@ -389,14 +390,15 @@ function Card({ p }: { p: Project }) {
 
   return (
     <a
-      className="card" ref={link} href={href} target="_blank" rel="noopener noreferrer" data-cursor="VISIT"
+      className={`card ${href ? "" : "is-soon"}`} ref={link} href={href} target={href ? "_blank" : undefined} rel={href ? "noopener noreferrer" : undefined} data-cursor={href ? "VISIT" : "SOON"}
+      aria-disabled={href ? undefined : true}
       onPointerEnter={() => tl.current?.timeScale(1).play()}
       onPointerLeave={() => tl.current?.timeScale(1.3).reverse()}
       style={{ ["--tint" as string]: p.tint }}
     >
       <div className="card-media" ref={media}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="shot" src={p.shot} alt={`${p.name} website preview`} loading="lazy" decoding="async" />
+        <img className="shot" src={p.shot} alt={`${p.name} website preview`} loading="lazy" decoding="async" style={p.pos ? { objectPosition: p.pos } : undefined} />
         <svg className="brush" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice" aria-hidden>
           <path className="brush-fg" d={BRUSH} />
         </svg>
@@ -406,9 +408,10 @@ function Card({ p }: { p: Project }) {
               <path className="brush-mask" d={BRUSH} stroke="#fff" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0" />
             </mask>
           </defs>
-          <image href={p.shot} x="0" y="0" width="1000" height="800" preserveAspectRatio="xMidYMid slice" mask={`url(#m${uid})`} />
+          <image href={p.reveal ?? p.shot} x="0" y="0" width="1000" height="800" preserveAspectRatio="xMidYMid slice" mask={`url(#m${uid})`} />
         </svg>
         <span className="card-tag">{p.group}</span>
+        {p.soon && <span className="card-soon">{p.soon}</span>}
       </div>
       <div className="card-info">
         <div className="card-title">
@@ -484,6 +487,7 @@ export function Work() {
           <button className="btn-o" onClick={() => setAll(true)} data-cursor="MORE">Show all {projects.length} projects<Plus size={18} strokeWidth={2.6} /></button>
         </div>
       )}
+      <Systems />
     </section>
   );
 }
@@ -794,7 +798,13 @@ export function Footer() {
         scrollTrigger: { trigger: ".ft-title", start: "top 88%" },
       });
       gsap.from(".ft-word", { yPercent: 40, opacity: 0, duration: 1.4, ease: "power4.out", scrollTrigger: { trigger: ".ft-word", start: "top 100%" } });
-      gsap.from(".ft-bg .draw", { drawSVG: "0%", duration: 3, ease: "power2.inOut", stagger: 0.3, scrollTrigger: { trigger: root.current, start: "top 80%" } });
+      if (!reducedMotion()) {
+        // the swirls write themselves on, then keep wandering slowly like they're still being drawn
+        gsap.from(".ft-bg .draw", { drawSVG: "0%", duration: 3.2, ease: "power2.inOut", stagger: 0.25, scrollTrigger: { trigger: root.current, start: "top 85%" } });
+        gsap.utils.toArray<SVGGElement>(".ft-sw").forEach((g, i) => {
+          gsap.to(g, { x: i % 2 ? -22 : 22, y: i % 2 ? 12 : -12, duration: 7 + i * 1.7, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        });
+      }
     }, root);
     return () => ctx.revert();
   }, []);
@@ -802,8 +812,8 @@ export function Footer() {
   return (
     <footer className="footer" id="contact" ref={root}>
       <div className="ft-bg" aria-hidden>
-        <Loop className="ftl a" />
-        <Loop className="ftl b" />
+        <FooterSwirls className="ft-swirls" />
+        <div className="ft-fade" />
       </div>
       <div className="ft-grid">
         <div className="ft-main">
@@ -817,6 +827,7 @@ export function Footer() {
         <nav className="ft-col" aria-label="Footer">
           <h4>Main menu</h4>
           <a href="#work">Work</a>
+          <a href="#products">Products</a>
           <a href="#services">Services</a>
           <a href="#experience">Experience</a>
           <a href="#about">About</a>
