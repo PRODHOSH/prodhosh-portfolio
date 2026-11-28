@@ -1,196 +1,54 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { gsap, reducedMotion, setupGsap } from "./motion";
 import { products, systems, type Product } from "./data";
 
-/* ---------- Products: full-bleed panels that stack over each other as you scroll ---------- */
+/* ---------- Products: a typographic index. Hovering a row raises an orange fill behind it
+   and floats a tilted preview card that trails the cursor. ---------- */
 
 function CopyCmd({ cmd }: { cmd: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
-      className="pd-cmd" data-cursor={done ? "COPIED" : "COPY"}
-      onClick={() => {
-        navigator.clipboard?.writeText(cmd).then(() => { setDone(true); window.setTimeout(() => setDone(false), 1600); }, () => undefined);
-      }}
-      aria-label={`Copy command: ${cmd}`}
+      className="px-cmd" data-cursor={done ? "COPIED" : "COPY"} aria-label={`Copy command: ${cmd}`}
+      onClick={() => navigator.clipboard?.writeText(cmd).then(() => { setDone(true); window.setTimeout(() => setDone(false), 1600); }, () => undefined)}
     >
-      <span className="pd-cmd-p">$</span>
       <code>{cmd}</code>
-      <i>{done ? <Check size={16} strokeWidth={2.8} /> : <Copy size={15} strokeWidth={2.4} />}</i>
+      <i>{done ? <Check size={14} strokeWidth={3} /> : <Copy size={13} strokeWidth={2.4} />}</i>
     </button>
   );
 }
 
-// Types the real CLI session out once the panel is on screen.
-function Terminal({ lines }: { lines: { cmd: string; out: string }[] }) {
-  const root = useRef<HTMLDivElement>(null);
-  const [typed, setTyped] = useState<{ line: number; ch: number }>({ line: -1, ch: 0 });
-
-  useEffect(() => {
-    const el = root.current!;
-    if (reducedMotion()) { const t = window.setTimeout(() => setTyped({ line: lines.length, ch: 0 }), 0); return () => window.clearTimeout(t); }
-    let timer = 0;
-    const run = (line: number, ch: number) => {
-      setTyped({ line, ch });
-      if (line >= lines.length) return;
-      const full = lines[line].cmd.length;
-      if (ch < full) timer = window.setTimeout(() => run(line, ch + 1), 55 + Math.random() * 60);
-      else timer = window.setTimeout(() => run(line + 1, 0), 700);
-    };
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { io.disconnect(); timer = window.setTimeout(() => run(0, 0), 350); }
-    }, { threshold: 0.4 });
-    io.observe(el);
-    return () => { io.disconnect(); window.clearTimeout(timer); };
-  }, [lines]);
-
-  return (
-    <div className="pd-term" ref={root}>
-      <div className="pd-term-bar"><i /><i /><i /><span>~/projects/new-repo</span></div>
-      <div className="pd-term-body">
-        {lines.map((l, i) => {
-          if (i > typed.line) return null;
-          const typing = i === typed.line;
-          return (
-            <div key={l.cmd}>
-              <p className="pd-t-in"><b>❯</b> {typing ? l.cmd.slice(0, typed.ch) : l.cmd}{typing && <span className="pd-caret" />}</p>
-              {!typing && <p className={`pd-t-out ${i === 0 ? "ok" : ""}`}>{i === 0 && <em>✓ </em>}{l.out}</p>}
-            </div>
-          );
-        })}
-        {typed.line >= lines.length && <p className="pd-t-in"><b>❯</b> <span className="pd-caret" /></p>}
-      </div>
-    </div>
-  );
-}
-
-// Fuji Home: drag the handle across the TV to swap the stock home screen for Fuji Home.
-function Compare({ before, after, credit }: { before: string; after: string; credit: string }) {
-  const root = useRef<HTMLDivElement>(null);
-  const [x, setX] = useState(50);
-  const touched = useRef(false);
-
-  useEffect(() => {
-    if (reducedMotion()) return;
-    const el = root.current!;
-    // one slow sweep the first time it's on screen, so it's obvious the TV can be dragged
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const o = { v: 50 };
-      gsap.timeline({ delay: 0.4 })
-        .to(o, { v: 82, duration: 0.9, ease: "power2.inOut", onUpdate: () => { if (!touched.current) setX(o.v); } })
-        .to(o, { v: 22, duration: 1.3, ease: "power2.inOut", onUpdate: () => { if (!touched.current) setX(o.v); } })
-        .to(o, { v: 50, duration: 0.9, ease: "power2.inOut", onUpdate: () => { if (!touched.current) setX(o.v); } });
-    }, { threshold: 0.5 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  return (
-    <figure className="pd-cmp" ref={root} style={{ ["--x" as string]: `${x}%` }}>
-      <div className="pd-tv">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="after" src={after} alt="Fuji Home: Mount Fuji with the clock behind the peak and one app dock" loading="lazy" decoding="async" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="before" src={before} alt="The stock Google TV home screen, full of sponsored rows" loading="lazy" decoding="async" />
-        <span className="pd-cmp-l b">Before</span>
-        <span className="pd-cmp-l a">Fuji Home</span>
-        <i className="pd-cmp-h" aria-hidden><b>‹ ›</b></i>
-        <input
-          type="range" min={0} max={100} step={0.5} value={x} aria-label="Compare the stock home screen with Fuji Home" data-cursor="DRAG"
-          onChange={(e) => { touched.current = true; setX(Number(e.target.value)); }}
-        />
-      </div>
-      <figcaption>{credit}</figcaption>
-    </figure>
-  );
-}
-
-// Explore Once: what a repeated browser task costs per run. Claude pays once, Python replays for free.
-const RUNS = [
-  { h: 100, who: "c", note: "Claude explores" },
-  { h: 3, who: "p" }, { h: 3, who: "p" }, { h: 3, who: "p" },
-  { h: 22, who: "c", note: "Site changed, Claude fixes one step" },
-  { h: 3, who: "p" }, { h: 3, who: "p" }, { h: 3, who: "p" },
-];
-
-function Tokens() {
-  const root = useRef<HTMLDivElement>(null);
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { threshold: 0.45 });
-    io.observe(root.current!);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div className={`pd-tok ${on ? "on" : ""}`} ref={root}>
-      <div className="pd-tok-head">
-        <p>Tokens spent on the same task</p>
-        <span><i className="c" />Claude <i className="p" />Python</span>
-      </div>
-      <div className="pd-tok-bars">
-        {RUNS.map((r, i) => (
-          <div className="pd-tok-col" key={i}>
-            {r.note && <em className={i === 0 ? "first" : ""}>{r.note}</em>}
-            <b className={r.who} style={{ height: `${r.h}%`, transitionDelay: `${i * 0.09}s` }} />
-            <span>Run {i + 1}</span>
-          </div>
+function Preview({ p }: { p: Product }) {
+  const v = p.preview;
+  if ("term" in v) {
+    return (
+      <div className="pv-term">
+        <div className="pv-term-bar"><i /><i /><i /></div>
+        {v.term.map((l, k) => (
+          l.startsWith("✓") ? <p key={k} className="ok">{l}</p> : <p key={k}><b>❯</b> {l}</p>
         ))}
+        <p><b>❯</b> <span className="pv-caret" /></p>
       </div>
-      <p className="pd-tok-note">Illustrative. Anthropic measured up to 98.7% fewer tokens when repeat work moves into code.</p>
-    </div>
-  );
-}
-
-function Panel({ p, i }: { p: Product; i: number }) {
-  const m = p.media;
+    );
+  }
   return (
-    <article className={`pd t-${p.tone}`} style={{ ["--i" as string]: i }}>
-      <div className="pd-inner">
-        <div className="pd-copy">
-          <p className="pd-top">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.logo} alt="" width={40} height={40} loading="lazy" />
-            {p.kind}
-          </p>
-          <h3 className="pd-name">{p.name}</h3>
-          <p className="pd-line">{p.line}</p>
-          <p className="pd-body">{p.body}</p>
-          <div className="pd-try">
-            {"cmd" in p.try ? (
-              <CopyCmd cmd={p.try.cmd} />
-            ) : (
-              <a className="pd-go" href={p.try.href} target="_blank" rel="noopener noreferrer" data-cursor="TRY">
-                {p.try.label}<i><ArrowUpRight size={16} strokeWidth={2.6} /></i>
-              </a>
-            )}
-            <a className="pd-link" href={p.link.href} target="_blank" rel="noopener noreferrer" data-cursor="OPEN">{p.link.label}<ArrowUpRight size={15} strokeWidth={2.4} /></a>
-          </div>
-        </div>
-        <div className="pd-media">
-          <span className="pd-sticker">{p.sticker}</span>
-          {"term" in m && <Terminal lines={m.term} />}
-          {"img" in m && (
-            <div className="pd-frame">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={m.img} alt={m.alt} loading="lazy" decoding="async" />
-            </div>
-          )}
-          {"before" in m && <Compare before={m.before} after={m.after} credit={m.credit} />}
-          {"tokens" in m && <Tokens />}
-        </div>
-      </div>
-      <div className="pd-shade" aria-hidden />
-    </article>
+    <div className={`pv-img ${v.after ? "swap" : ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={v.img} alt={v.alt} loading="lazy" decoding="async" />
+      {/* the TV one wipes from the stock home screen to Fuji Home and back */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {v.after && <img className="after" src={v.after} alt="" loading="lazy" decoding="async" />}
+    </div>
   );
 }
 
 export function Products() {
   const root = useRef<HTMLElement>(null);
+  const float = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<number | null>(null);
 
   useEffect(() => {
     setupGsap();
@@ -199,24 +57,26 @@ export function Products() {
         yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.1,
         scrollTrigger: { trigger: ".pd-title", start: "top 85%" },
       });
-      if (reducedMotion()) return;
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px)", () => {
-        const panels = gsap.utils.toArray<HTMLElement>(".pd");
-        // as the next panel slides over, the one underneath sinks back a little and dims
-        panels.slice(0, -1).forEach((el, i) => {
-          const next = panels[i + 1];
-          gsap.timeline({ scrollTrigger: { trigger: next, start: "top bottom", end: "top 20%", scrub: true } })
-            .to(el.querySelector(".pd-inner"), { scale: 0.94, yPercent: -2, ease: "none" }, 0)
-            .to(el.querySelector(".pd-shade"), { opacity: 1, ease: "none" }, 0);
-        });
-        gsap.from(".pd-media", {
-          y: 60, rotate: 3, opacity: 0, duration: 1.1, ease: "power4.out",
-          scrollTrigger: { trigger: ".pd-stack", start: "top 80%" },
-        });
+      gsap.from(".px-row", {
+        y: 40, opacity: 0, duration: 0.9, ease: "power4.out", stagger: 0.08,
+        scrollTrigger: { trigger: ".px-list", start: "top 85%", once: true },
       });
     }, root);
-    return () => ctx.revert();
+
+    // the preview trails the pointer and leans into the direction it's moving
+    const el = float.current!;
+    if (reducedMotion() || !window.matchMedia("(pointer: fine)").matches) return () => ctx.revert();
+    const xTo = gsap.quickTo(el, "x", { duration: 0.55, ease: "power3" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.55, ease: "power3" });
+    const rTo = gsap.quickTo(el, "rotate", { duration: 0.6, ease: "power3" });
+    let last = 0;
+    const move = (e: PointerEvent) => {
+      xTo(e.clientX); yTo(e.clientY);
+      rTo(gsap.utils.clamp(-12, 12, (e.clientX - last) * 0.6) - 4);
+      last = e.clientX;
+    };
+    window.addEventListener("pointermove", move);
+    return () => { window.removeEventListener("pointermove", move); ctx.revert(); };
   }, []);
 
   return (
@@ -226,36 +86,52 @@ export function Products() {
         <h2 className="pd-title"><span>MADE TO</span><span className="o">BE USED</span></h2>
         <p className="pd-count">{String(products.length).padStart(2, "0")} products, all open source.<br />Install one in a minute.</p>
       </div>
-      <div className="pd-stack">
-        {products.map((p, i) => <Panel key={p.name} p={p} i={i} />)}
+
+      <ul className="px-list" onPointerLeave={() => setActive(null)}>
+        {products.map((p, i) => (
+          <li className={`px-row ${active === i ? "on" : ""}`} key={p.name} onPointerEnter={() => setActive(i)}>
+            <a className="px-hit" href={p.href} target="_blank" rel="noopener noreferrer" data-cursor="TRY" aria-label={`${p.name}: ${p.line}`} />
+            <span className="px-n">{String(i + 1).padStart(2, "0")}</span>
+            <h3 className="px-name">{p.name}</h3>
+            <div className="px-meta">
+              <b>{p.kind}</b>
+              <p>{p.line}</p>
+              {p.cmd && <CopyCmd cmd={p.cmd} />}
+            </div>
+            <i className="px-go" aria-hidden><ArrowUpRight size={22} strokeWidth={2.4} /></i>
+            <div className="px-mobile" aria-hidden><Preview p={p} /></div>
+          </li>
+        ))}
+      </ul>
+
+      <div className={`px-float ${active !== null ? "show" : ""}`} ref={float} aria-hidden>
+        {products.map((p, i) => (
+          <div className={`px-card ${active === i ? "on" : ""}`} key={p.name}><Preview p={p} /></div>
+        ))}
       </div>
     </section>
   );
 }
 
-/* ---------- Internal systems: a schematic workspace with every row redacted ---------- */
+/* ---------- Internal systems: three real engagements as case lines, client names blacked out ---------- */
 
-const BARS = [72, 48, 86, 58, 64, 40, 78, 52];
+function Redacted({ text }: { text: string }) {
+  const parts = text.split(/\{(\d+)\}/);
+  return (
+    <>
+      {parts.map((part, k) =>
+        k % 2 ? (
+          <span key={k} className="rd" style={{ ["--w" as string]: `${part}ch` }} data-cursor="CLASSIFIED" aria-label="client name redacted" role="img" />
+        ) : (
+          <Fragment key={k}>{part}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
 
 export function Systems() {
   const root = useRef<HTMLDivElement>(null);
-  const [cur, setCur] = useState(0);
-  const paused = useRef(false);
-  const area = systems.modules[cur];
-
-  useEffect(() => {
-    if (reducedMotion()) return;
-    const id = window.setInterval(() => { if (!paused.current) setCur((c) => (c + 1) % systems.modules.length); }, 2600);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    setupGsap();
-    const ctx = gsap.context(() => {
-      gsap.from(".sy-tile", { y: 18, opacity: 0, duration: 0.6, ease: "power3.out", stagger: 0.05 });
-    }, root);
-    return () => ctx.revert();
-  }, [cur]);
 
   useEffect(() => {
     setupGsap();
@@ -264,68 +140,35 @@ export function Systems() {
         yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.1,
         scrollTrigger: { trigger: ".sy-title", start: "top 88%" },
       });
-      gsap.from(".sy-win", {
-        y: 80, rotate: 2, opacity: 0, duration: 1.2, ease: "power4.out",
-        scrollTrigger: { trigger: ".sy-win", start: "top 90%" },
+      // each file slides in, then its bar is "inked" over the name, left to right
+      gsap.utils.toArray<HTMLElement>(".sy-file").forEach((f) => {
+        const t = gsap.timeline({ scrollTrigger: { trigger: f, start: "top 88%", once: true } });
+        t.from(f, { y: 36, opacity: 0, duration: 0.8, ease: "power4.out" })
+          .from(f.querySelectorAll(".rd"), { scaleX: 0, duration: 0.55, ease: "power3.inOut", stagger: 0.1 }, "-=0.35");
       });
     }, root);
     return () => ctx.revert();
   }, []);
 
-  const total = systems.modules.reduce((s, m) => s + m.items.length, 0);
-
   return (
     <div className="systems" ref={root}>
-      <div className="sy-copy">
+      <div className="sy-head">
         <p className="eyebrow">ALSO · THE WORK YOU DON’T SEE</p>
-        <h3 className="sy-title"><span>I BUILD THE</span><span>SOFTWARE TEAMS</span><span className="o">RUN ON</span></h3>
-        <p className="sy-lead">
-          Internal workspaces, ERPs and admin consoles for organisations: orders to invoices, production to payroll, all behind one login. They replace the spreadsheets, WhatsApp threads and manual follow-ups that slow a team down.
-        </p>
-        <p className="sy-for">{systems.who}</p>
-        <p className="sy-note">Client data stays private, so here’s the shape of it instead.</p>
-        <a className="sy-cta" href="#contact" data-contact data-cursor="TALK">Need one for your team?<i><ArrowUpRight size={16} strokeWidth={2.6} /></i></a>
+        <h3 className="sy-title"><span>I BUILD THE SOFTWARE</span><span className="o">TEAMS RUN ON</span></h3>
+        <p className="sy-lead">Internal workspaces and ERPs that replace spreadsheets, WhatsApp threads and manual follow-ups. The clients stay private, so the names are blacked out.</p>
       </div>
-
-      <div className="sy-win" onMouseEnter={() => { paused.current = true; }} onMouseLeave={() => { paused.current = false; }}>
-        <span className="sy-stamp" aria-hidden>CLIENT DATA · REDACTED</span>
-        <div className="sy-bar"><i /><i /><i /><span>workspace.yourcompany.com</span></div>
-        <div className="sy-app">
-          <nav className="sy-side" aria-label="Workspace areas">
-            <p className="sy-brand"><b>W</b>Workspace</p>
-            {systems.modules.map((m, i) => (
-              <button key={m.area} className={i === cur ? "on" : ""} onClick={() => setCur(i)} onMouseEnter={() => setCur(i)} data-cursor="">
-                {m.area}<sup>{m.items.length}</sup>
-              </button>
-            ))}
-            <p className="sy-sum">{total}+ modules<br />one login</p>
-          </nav>
-          <div className="sy-main" aria-live="polite">
-            <div className="sy-main-head">
-              <h4>{area.area}</h4>
-              <span className="sy-pill">Live</span>
-            </div>
-            <div className="sy-tiles">
-              {area.items.map((it, k) => (
-                <div className="sy-tile" key={it}>
-                  <span>{it}</span>
-                  <i className="sy-red" style={{ width: `${BARS[(k + cur) % BARS.length]}%` }} />
-                  <i className="sy-red s" style={{ width: `${BARS[(k + cur + 3) % BARS.length] - 20}%` }} />
-                </div>
-              ))}
-            </div>
-            <div className="sy-rows" aria-hidden>
-              {[0, 1, 2].map((r) => (
-                <div className="sy-row" key={r}>
-                  <i className="sy-dot" />
-                  <i className="sy-red" style={{ width: `${BARS[(r + cur) % BARS.length] / 2}%` }} />
-                  <i className="sy-red s" style={{ width: `${BARS[(r + cur + 2) % BARS.length] / 3}%` }} />
-                  <i className="sy-chip" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+      <ol className="sy-files">
+        {systems.files.map((f, i) => (
+          <li className="sy-file" key={f.tag}>
+            <span className="sy-no">FILE {String(i + 1).padStart(2, "0")}</span>
+            <p className="sy-text"><Redacted text={f.text} /></p>
+            <span className="sy-tag">{f.tag}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="sy-foot">
+        <p>{systems.modules}</p>
+        <a className="sy-cta" href="#contact" data-contact data-cursor="TALK">Need one for your team?<i><ArrowUpRight size={16} strokeWidth={2.6} /></i></a>
       </div>
     </div>
   );

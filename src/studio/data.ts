@@ -125,75 +125,36 @@ export const projects: Project[] = [
 
 export const filters = ["All", "Websites", "Web apps", "AI", "Software", "Open source"] as const;
 
-/* Products: things anyone can install and use today, not client work. Kept lean on purpose:
-   one line, one short paragraph, one way to try it, one link, and a visual that shows the idea. */
+/* Products: things anyone can install and use today, not client work.
+   Shown as a typographic index; hovering a row floats a preview next to the cursor. */
 export type Product = {
   name: string;
   kind: string;
-  logo: string;
-  tone: "k" | "w" | "o" | "p";
   line: string;
-  body: string;
-  try: { cmd: string } | { label: string; href: string };
-  link: { label: string; href: string };
-  sticker: string;
-  media:
-    | { img: string; alt: string }
-    | { term: { cmd: string; out: string }[] }
-    | { before: string; after: string; credit: string }
-    | { tokens: true };
+  href: string;
+  cmd?: string; // copy-to-install command, when there is one
+  preview: { img: string; alt: string; after?: string } | { term: string[] };
 };
 
 export const products: Product[] = [
-  {
-    name: "EveryScreen", kind: "Chrome extension", logo: "/projects/everyscreen.webp", tone: "w", sticker: "100 devices",
-    line: "See your site on every screen.",
-    body: "One click opens the page you're on inside a real-size iPhone, Galaxy, iPad, MacBook, TV or watch, with real viewports, and you stay signed in.",
-    try: { label: "Get EveryScreen", href: "https://everyscreen.pages.dev" },
-    link: { label: "GitHub", href: "https://github.com/PRODHOSH/everyscreen" },
-    media: { img: "/products/everyscreen.webp", alt: "EveryScreen showing a page on an iPhone 18 Pro and a MacBook Neo" },
-  },
-  {
-    name: "ForkGuard", kind: "CLI and GitHub Action", logo: "/projects/forkguard.webp", tone: "k", sticker: "Zero dependencies",
-    line: "Catch malware hiding in a repo before you run it.",
-    body: "Built after malware hid in my own old repos. It checks a folder, a GitHub link or every repo you own, cleans what it finds and opens the pull request.",
-    try: { cmd: "npx forkguard" },
-    link: { label: "Read the docs", href: "https://forkguard.pages.dev" },
-    media: { term: [
-      { cmd: "npx forkguard", out: "forkguard  prodhosh-portfolio looks clean (30 files checked)" },
-      { cmd: "npx forkguard --mine", out: "checks every repo you own on GitHub, every branch" },
-      { cmd: "npx forkguard pr", out: "removes what it found on a new branch and opens a pull request" },
-    ] },
-  },
-  {
-    name: "Fuji Home", kind: "Android TV home screen", logo: "/projects/fujihome.webp", tone: "o", sticker: "Drag to compare",
-    line: "Your TV, minus the ads.",
-    body: "A calm, lock-screen style home for Android TV: the clock tucked behind Mount Fuji, one dock, and nothing trying to sell you something.",
-    try: { label: "Install it", href: "https://github.com/PRODHOSH/fuji-home#install-with-claude-code" },
-    link: { label: "GitHub", href: "https://github.com/PRODHOSH/fuji-home" },
-    media: { before: "/products/fujihome-before.webp", after: "/products/fujihome.webp", credit: "Before: stock Google TV home (photo from CleanYourTV, MIT)" },
-  },
-  {
-    name: "Explore Once", kind: "Skills for Claude", logo: "/projects/exploreonce.webp", tone: "p", sticker: "5 skills",
-    line: "Claude explores a site once. Python replays it.",
-    body: "Claude works a browser task out one time and saves it as a script. Every run after that is plain Python, and Claude only comes back when a site changes.",
-    try: { cmd: "npx skills add PRODHOSH/explore-once" },
-    link: { label: "GitHub", href: "https://github.com/PRODHOSH/explore-once" },
-    media: { tokens: true },
-  },
+  { name: "EveryScreen", kind: "Chrome extension", line: "Your site on 100 real devices, one click.", href: "https://everyscreen.pages.dev",
+    preview: { img: "/products/everyscreen.webp", alt: "EveryScreen showing a page on an iPhone and a MacBook" } },
+  { name: "ForkGuard", kind: "CLI · GitHub Action", line: "Catches malware hiding in a repo before you run it.", href: "https://forkguard.pages.dev", cmd: "npx forkguard",
+    preview: { term: ["npx forkguard", "✓ prodhosh-portfolio looks clean (30 files checked)", "npx forkguard --mine", "npx forkguard pr"] } },
+  { name: "Fuji Home", kind: "Android TV home screen", line: "A calm, ad-free home for your TV.", href: "https://github.com/PRODHOSH/fuji-home",
+    preview: { img: "/products/fujihome-before.webp", after: "/products/fujihome.webp", alt: "The stock Google TV home screen turning into Fuji Home" } },
+  { name: "Explore Once", kind: "Skills for Claude", line: "Claude explores a site once, Python replays it.", href: "https://github.com/PRODHOSH/explore-once", cmd: "npx skills add PRODHOSH/explore-once",
+    preview: { img: "/products/exploreonce.webp", alt: "explore-once: explore with Claude, compile to a script, replay for free" } },
 ];
 
-/* Internal systems: shown as a schematic, never with real client data. */
+/* Internal systems: real engagements, client names redacted. {n} becomes a redaction bar n characters wide. */
 export const systems = {
-  modules: [
-    { area: "Operations", items: ["Orders", "Inventory & stock", "Production", "Quality checks", "Purchasing", "Costing"] },
-    { area: "Money", items: ["Invoices", "Quotations", "Payments", "Finance"] },
-    { area: "People", items: ["Attendance", "Leave", "Recruitment", "Offer letters", "Workload", "Access control"] },
-    { area: "Work", items: ["Projects", "Tasks", "Calendar", "Documents", "Contracts & e-sign", "Certificates"] },
-    { area: "Comms", items: ["Email", "WhatsApp", "Announcements", "Push alerts"] },
-    { area: "Under the hood", items: ["Roles & RLS", "Audit log", "Backups", "Analytics", "Automations"] },
+  files: [
+    { tag: "ERP", text: "A {9} D2C brand runs orders, production, quality checks and invoices from one workspace." },
+    { tag: "HR & contracts", text: "An {7} agency signs contracts, sends offer letters and tracks leave without a spreadsheet." },
+    { tag: "Internal OS", text: "A {8} startup keeps projects, CRM, chat, email and documents behind one login." },
   ],
-  who: "Built for manufacturers, D2C brands, agencies, startups and hospitals.",
+  modules: "Orders · Inventory · Production · Invoices · Attendance · Contracts & e-sign · WhatsApp · Roles · Audit logs · Backups",
 };
 
 export type Role = { title: string; org: string; when: string; where: string; body: string; logo: string };
