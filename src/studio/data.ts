@@ -52,6 +52,9 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  { name: "Annexra", logo: "/projects/annexra.webp", cat: "Web agency", group: "Websites", tint: "#ffc9b0",
+    desc: "Full company website for Annexra. UI/UX, frontend, backend integration, responsive design and SEO, owned end to end.",
+    stack: ["Next.js", "Tailwind", "SEO"], live: "https://annexra.in", code: "https://github.com/PRODHOSH/annexra", shot: "/shots/annexra-t.webp" },
   { name: "BS Prep", logo: "/projects/bsprep.webp", cat: "Learning platform", group: "Web apps", tint: "#ffd2b8",
     desc: "Learning platform for the IIT Madras BS community: auth, enrollment, payments and live sessions. I'm the founding engineer.",
     stack: ["Next.js", "Supabase", "TypeScript"], live: "https://bsprep.in", code: "https://github.com/PRODHOSH/bs-prep", shot: "/shots/bsprep.webp" },
@@ -76,9 +79,6 @@ export const projects: Project[] = [
   { name: "BS Prep Ambassador", logo: "/projects/ambassador.webp", cat: "Ambassador portal", group: "Web apps", tint: "#f9e2e1",
     desc: "The student ambassador portal for BS Prep, automating onboarding and tracking for campus ambassadors.",
     stack: ["Next.js", "Supabase", "Automation"], live: "https://ambassador.bsprep.in", shot: "/shots/ambassador-t.webp" },
-  { name: "Annexra", logo: "/projects/annexra.webp", cat: "Web agency", group: "Websites", tint: "#ffc9b0",
-    desc: "Full company website for Annexra. UI/UX, frontend, backend integration, responsive design and SEO, owned end to end.",
-    stack: ["Next.js", "Tailwind", "SEO"], live: "https://annexra.in", code: "https://github.com/PRODHOSH/annexra", shot: "/shots/annexra-t.webp" },
   { name: "Red Radiance", logo: "/projects/redradiance.webp", cat: "Salon website", group: "Websites", tint: "#f9e2e1",
     desc: "Website for a ladies beauty salon in Keelkattalai, Chennai: services, offers, bridal looks and one-tap booking on WhatsApp.",
     stack: ["Web design", "Frontend", "Cloudflare"], live: "https://redradiance.prodhosh3.workers.dev", code: "https://github.com/PRODHOSH/red-radiance-digital", shot: "/shots/redradiance-t.webp", reveal: "/shots/redradiance-reveal.webp" },
